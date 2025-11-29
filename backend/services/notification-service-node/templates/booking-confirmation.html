@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Confirmation</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: #ffffff;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 300;
+        }
+        .content {
+            padding: 40px 30px;
+        }
+        .booking-details {
+            background-color: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #28a745;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .detail-row:last-child {
+            border-bottom: none;
+            font-weight: bold;
+            font-size: 18px;
+            color: #28a745;
+        }
+        .detail-label {
+            font-weight: 600;
+            color: #495057;
+        }
+        .detail-value {
+            color: #212529;
+        }
+        .itinerary {
+            background-color: #fff3cd;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #ffc107;
+        }
+        .button {
+            display: inline-block;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: #ffffff;
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 25px;
+            margin: 20px 0;
+            transition: all 0.3s ease;
+        }
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+        .footer {
+            background-color: #f8f9fa;
+            padding: 20px 30px;
+            text-align: center;
+            color: #6c757d;
+            font-size: 14px;
+        }
+        .important-info {
+            background-color: #d1ecf1;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✅ Booking Confirmed!</h1>
+            <p>Your adventure awaits</p>
+        </div>
+        
+        <div class="content">
+            <h2>Hello {{customerName}}! 🎉</h2>
+            
+            <p>Great news! Your booking has been confirmed. We're excited to be part of your upcoming adventure to <strong>{{destination}}</strong>!</p>
+            
+            <div class="booking-details">
+                <h3>📋 Booking Details</h3>
+                
+                <div class="detail-row">
+                    <span class="detail-label">Booking Reference:</span>
+                    <span class="detail-value">{{bookingReference}}</span>
+                </div>
+                
+                <div class="detail-row">
+                    <span class="detail-label">Destination:</span>
+                    <span class="detail-value">{{destination}}</span>
+                </div>
+                
+                <div class="detail-row">
+                    <span class="detail-label">Travel Dates:</span>
+                    <span class="detail-value">{{startDate}} - {{endDate}}</span>
+                </div>
+                
+                <div class="detail-row">
+                    <span class="detail-label">Duration:</span>
+                    <span class="detail-value">{{duration}} days</span>
+                </div>
+                
+                <div class="detail-row">
+                    <span class="detail-label">Number of Travelers:</span>
+                    <span class="detail-value">{{travelers}}</span>
+                </div>
+                
+                {{#if hotelName}}
+                <div class="detail-row">
+                    <span class="detail-label">Hotel:</span>
+                    <span class="detail-value">{{hotelName}}</span>
+                </div>
+                {{/if}}
+                
+                {{#if flightDetails}}
+                <div class="detail-row">
+                    <span class="detail-label">Flight:</span>
+                    <span class="detail-value">{{flightDetails}}</span>
+                </div>
+                {{/if}}
+                
+                <div class="detail-row">
+                    <span class="detail-label">Total Amount:</span>
+                    <span class="detail-value">${{totalAmount}}</span>
+                </div>
+            </div>
+            
+            {{#if itinerary}}
+            <div class="itinerary">
+                <h3>🗓️ Your Itinerary Highlights</h3>
+                <p>{{itinerary}}</p>
+            </div>
+            {{/if}}
+            
+            <div class="important-info">
+                <h3>📌 Important Information</h3>
+                <ul>
+                    <li><strong>Check-in:</strong> Please arrive at your hotel after {{checkinTime}}</li>
+                    <li><strong>Documents:</strong> Ensure your passport is valid for at least 6 months</li>
+                    <li><strong>Weather:</strong> Check the weather forecast before packing</li>
+                    <li><strong>Emergency Contact:</strong> Save our 24/7 support number: {{supportPhone}}</li>
+                </ul>
+            </div>
+            
+            <p>You can view your complete itinerary, make changes, or access travel documents anytime through your VoyageCraft account.</p>
+            
+            <a href="{{viewBookingUrl}}" class="button">View Full Itinerary</a>
+            
+            <p>If you have any questions or need assistance, our travel experts are here to help 24/7. Just reply to this email or call us at {{supportPhone}}.</p>
+            
+            <p>We can't wait for you to experience this amazing journey!</p>
+            
+            <p><strong>Safe travels,</strong><br>
+            <strong>The VoyageCraft Team</strong></p>
+        </div>
+        
+        <div class="footer">
+            <p>© 2024 VoyageCraft. All rights reserved.</p>
+            <p>
+                <a href="{{cancelPolicyUrl}}" style="color: #6c757d;">Cancellation Policy</a> | 
+                <a href="{{supportUrl}}" style="color: #6c757d;">Contact Support</a> | 
+                <a href="{{manageBookingUrl}}" style="color: #6c757d;">Manage Booking</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

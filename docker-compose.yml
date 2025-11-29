@@ -1,0 +1,159 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: voyagecraft
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/shared/database/init_simple.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - voyagecraft-network
+
+  # Redis for caching and message queues
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - voyagecraft-network
+
+  # User Service
+  user-service:
+    build:
+      context: ./backend/services/user-service
+      dockerfile: Dockerfile
+    ports:
+      - "8001:8001"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/voyagecraft
+      - JWT_SECRET_KEY=your-super-secret-jwt-key-change-in-production
+      - ENVIRONMENT=development
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - ./backend/shared:/app/shared
+    networks:
+      - voyagecraft-network
+
+  # Destination Service
+  destination-service:
+    build:
+      context: ./backend/services/destination-service
+      dockerfile: Dockerfile
+    ports:
+      - "8002:8002"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/voyagecraft
+      - JWT_SECRET_KEY=your-super-secret-jwt-key-change-in-production
+      - OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY:-}
+      - GOOGLE_MAPS_API_KEY=${GOOGLE_MAPS_API_KEY:-}
+      - UNSPLASH_API_KEY=${UNSPLASH_API_KEY:-}
+      - ENVIRONMENT=development
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - ./backend/shared:/app/shared
+    networks:
+      - voyagecraft-network
+
+  # Booking Service
+  booking-service:
+    build:
+      context: ./backend/services/booking-service
+      dockerfile: Dockerfile
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/voyagecraft
+      - REDIS_URL=redis://redis:6379
+    ports:
+      - "8003:8003"
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - voyagecraft-network
+    volumes:
+      - ./backend/shared:/app/shared
+
+  # Recommendation Service (AI)
+  recommendation-service:
+    build:
+      context: ./backend/services/recommendation-service
+      dockerfile: Dockerfile
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/voyagecraft
+      - REDIS_URL=redis://redis:6379
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+    ports:
+      - "8004:8004"
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - voyagecraft-network
+    volumes:
+      - ./backend/shared:/app/shared
+
+  # Notification Service
+  notification-service:
+    build:
+      context: ./backend/services/notification-service
+      dockerfile: Dockerfile
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/voyagecraft
+      - REDIS_URL=redis://redis:6379
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASSWORD=${SMTP_PASSWORD:-}
+    ports:
+      - "8005:8005"
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - voyagecraft-network
+    volumes:
+      - ./backend/shared:/app/shared
+
+  # GraphQL Gateway
+  gateway:
+    build:
+      context: ./backend/gateway
+      dockerfile: Dockerfile
+    environment:
+      - USER_SERVICE_URL=http://user-service:8001
+      - DESTINATION_SERVICE_URL=http://destination-service:8002
+      - BOOKING_SERVICE_URL=http://booking-service:8003
+      - RECOMMENDATION_SERVICE_URL=http://recommendation-service:8004
+      - NOTIFICATION_SERVICE_URL=http://notification-service:8005
+    ports:
+      - "8000:8000"
+    depends_on:
+      - user-service
+      - destination-service
+      - booking-service
+      - recommendation-service
+      - notification-service
+    networks:
+      - voyagecraft-network
+    volumes:
+      - ./backend/shared:/app/shared
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  voyagecraft-network:
+    driver: bridge

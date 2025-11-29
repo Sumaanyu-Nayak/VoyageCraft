@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "name": "voyagecraft",
+  "builds": [
+    {
+      "src": "frontend/package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "dist"
+      }
+    },
+    {
+      "src": "backend/gateway/main.py",
+      "use": "@vercel/python",
+      "config": {
+        "maxLambdaSize": "50mb"
+      }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "/backend/gateway/main.py"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/frontend/$1"
+    }
+  ],
+  "env": {
+    "NODE_ENV": "production",
+    "VITE_API_URL": "/api/graphql"
+  },
+  "functions": {
+    "backend/gateway/main.py": {
+      "runtime": "python3.11",
+      "maxDuration": 30
+    }
+  }
+}
